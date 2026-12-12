@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Phoenix | Diagnostico de operacoes</title>
+  <style>
+    *{box-sizing:border-box;letter-spacing:0}body{margin:0;background:#f5f6f7;color:#20252b;font:14px "Segoe UI",Arial,sans-serif}header{padding:20px 28px;background:#20252b;color:white;display:flex;align-items:center;justify-content:space-between;gap:20px}header a{color:#a8e8d3}h1{font-size:24px;margin:0}main{max-width:1600px;margin:auto;padding:24px 28px}h2{font-size:18px;margin:0 0 16px}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;border-bottom:1px solid #ccd1d7;padding-bottom:20px}label{display:grid;gap:6px;font-size:12px;color:#555e68}select,button{font:inherit;border:1px solid #bbc3cc;border-radius:4px;padding:9px 12px;background:white;color:#20252b;min-height:38px}select{max-width:100%;min-width:160px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){background:#e8edf0}#status{font-size:12px;color:#606a74;margin:12px 0;min-height:20px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:12px 0 24px;border-bottom:1px solid #ccd1d7}.stat span{display:block;color:#555e68;font-size:12px;margin-bottom:5px}.stat strong{font-size:28px;font-variant-numeric:tabular-nums}.positive{color:#087557}.negative{color:#ba263a}.muted{color:#6c7580}.review{color:#946300}section{padding:24px 0;border-bottom:1px solid #ccd1d7}.table-scroll{overflow:auto;border:1px solid #d6dce1;border-radius:4px;background:white}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left}th,td{padding:11px 14px;border-bottom:1px solid #e1e5e9}th{font-size:12px;background:#ecf0f3;color:#4a535d}tbody tr:hover{background:#f3f8f7}td.num,th.num{text-align:right}#chart{width:100%;height:180px;display:block;margin-bottom:14px}details{color:#56616b;margin:18px 0;font-size:12px}summary{cursor:pointer}.notes p{max-width:1050px;line-height:1.6}.section-head{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:14px}.section-head h2{margin:0}.pagination{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-top:14px}.empty{padding:28px;color:#606a74;text-align:center}footer{padding:20px 0;font-size:12px;color:#65717a}a{color:#086e85}.error{color:#ba263a!important}.tag{border-left:3px solid #19936e;padding-left:8px;font-size:12px}.amount{font-size:13px}#pageLabel{min-width:100px;text-align:center}@media(max-width:700px){header{padding:18px;align-items:start}h1{font-size:20px}main{padding:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stat strong{font-size:24px}.filters label{flex:1 1 140px;min-width:0}.filters select{min-width:0;width:100%}.section-head{align-items:start;flex-direction:column}.table-scroll{max-width:100%}th,td{padding:10px}header .tag{display:none}}
+  </style>
+</head>
+<body>
+<header><div><h1>Phoenix | Diagnostico de operacoes</h1></div><a href="/">Voltar ao painel</a></header>
+<main>
+  <div class="filters">
+    <label>Conta<select id="account"><option value="all">Todas as contas</option></select></label>
+    <label>Ativo<select id="symbol"><option value="all">Todos os ativos</option><option>BTCUSDm</option><option>ETHUSDm</option><option>XAUUSDm</option></select></label>
+    <label>Periodo<select id="period"><option value="revision">Desde revisao de 14/09</option><option value="btc_adjustment">Desde ajuste BTC de 14/09</option><option value="month">Mes atual</option><option value="all">Historico completo</option></select></label>
+    <label>Mes<select id="month"><option value="">Todos os meses</option></select></label>
+    <button id="refresh" type="button">Atualizar</button>
+  </div>
+  <p id="status" role="status">Carregando registros...</p>
+  <div class="stats">
+    <div class="stat"><span>Eventos de saida</span><strong id="events">--</strong></div>
+    <div class="stat"><span>Resultado registrado</span><strong id="result">--</strong></div>
+    <div class="stat"><span>Perdas apos avanco &ge; 1R</span><strong id="afterAdvance">--</strong></div>
+    <div class="stat"><span>Perdas com avanco &lt; 0,25R</span><strong id="littleAdvance">--</strong></div>
+  </div>
+  <section>
+    <div class="section-head"><h2>Por conta e ativo</h2><span class="tag">Analise descritiva | sem alteracao de decisao</span></div>
+    <canvas id="chart" role="img" aria-label="Comparacao das medias de MFE e MAE em R, por conta e ativo"></canvas>
+    <div class="table-scroll"><table><thead><tr><th>Conta / ativo</th><th class="num">Saidas</th><th class="num">Com metricas</th><th class="num">Resultado</th><th class="num">MFE medio (R)</th><th class="num">MAE medio (R)</th><th class="num">Devolucao media (R)</th><th class="num">Saidas por SL</th></tr></thead><tbody id="groups"></tbody></table></div>
+  </section>
+  <section>
+    <div class="section-head"><h2>Entradas e saidas registradas</h2><span id="coverage" class="muted"></span></div>
+    <div class="table-scroll"><table><thead><tr><th>Saida (servidor MT5)</th><th>Conta</th><th>Ativo / lado</th><th class="num">Lote</th><th class="num">Duracao</th><th class="num">Resultado</th><th class="num" title="Maior deslocamento a favor dividido pelo risco inicial registrado">MFE (R)</th><th class="num" title="Maior deslocamento contra dividido pelo risco inicial registrado">MAE (R)</th><th class="num" title="Do pico registrado ao fechamento; inclui movimento abaixo da entrada">Devolucao (R)</th><th>Saida</th><th>Leitura descritiva</th></tr></thead><tbody id="trades"></tbody></table></div>
+    <div class="pagination"><button id="previous" title="Pagina anterior" aria-label="Pagina anterior">&larr;</button><span id="pageLabel">--</span><button id="next" title="Proxima pagina" aria-label="Proxima pagina">&rarr;</button></div>
+  </section>
+  <details open><summary>Qualidade dos dados e limites</summary><div class="notes" id="notes"></div><p>MFE = maior deslocamento a favor; MAE = maior deslocamento contra. R = distancia ao stop inicial registrado. As categorias nao demonstram, sozinhas, erro de entrada ou de saida.</p></details>
+  <footer>Fonte: registros locais Phoenix. <a href="https://www.mql5.com/en/docs/constants/tradingconstants/dealproperties" target="_blank" rel="noreferrer">Motivos de execucao do MT5</a>.</footer>
+</main>
+<script type="module" src="/diagnostico.mjs"></script>
+</body></html>

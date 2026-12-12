@@ -1,0 +1,32 @@
+{
+  "enabled": false,
+  "demo": true,
+  "allow_orders": false,
+  "api_key": "",
+  "api_secret": "",
+  "api_passphrase": "",
+  "base_url": "https://www.okx.com",
+  "poll_ms": 2000,
+  "min_confidence": 80,
+  "max_signal_age_seconds": 20,
+  "order_cooldown_seconds": 180,
+  "balance_ccy": "USDT",
+  "symbols": {
+    "BTCUSDm": {
+      "enabled": true,
+      "instId": "BTC-USDT-SWAP",
+      "tdMode": "cross",
+      "ordType": "market",
+      "sz": "1",
+      "posMode": "net"
+    },
+    "ETHUSDm": {
+      "enabled": true,
+      "instId": "ETH-USDT-SWAP",
+      "tdMode": "cross",
+      "ordType": "market",
+      "sz": "1",
+      "posMode": "net"
+    }
+  }
+}
